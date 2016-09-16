@@ -42,4 +42,38 @@ When a subcontext does not emit values, the matching key is never emitted. See:
 {:a 1, :c 3}
 ```
 
+A subcontext may also emit several values for a single key:
+
+```clj
+=> (into {} (x/by-key (mapcat (fn [v] [v (- v)]))) {:a 1 :b 2 :c 3 :d 4})
+{:a -1, :b -2, :c -3, :d -4}
+```
+
+It may seem like `x/by-key` emits only the last value for each key but it's not the case. The *last-value-wins*  semantics are those of `into {}`. Let's switch to a less discarding `into []`:
+
+```clj
+=> (into [] (x/by-key (mapcat (fn [v] [v (- v)]))) {:a 1 :b 2 :c 3 :d 4})
+[[:a 1] [:a -1] [:b 2] [:b -2] [:c 3] [:c -3] [:d 4] [:d -4]]
+```
+
+We may also receive several vals for a given key:
+
+```clj
+=> (into [] (x/by-key (map inc)) (concat {:a 1 :b 2} {:a 3 :b 4}))
+[[:a 2] [:b 3] [:a 4] [:b 5]]
+```
+
+And that's where `x/into` and `x/reduce` start to make sense:
+
+```clj
+=> (into {} (x/by-key (x/into [])) (concat {:a 1 :b 2} {:a 3 :b 4}))
+{:a [1 3], :b [2 4]}
+=> (into {} (x/by-key (x/reduce +)) (concat {:a 1 :b 2} {:a 3 :b 4}))
+{:a 4, :b 6}
+```
+
+They allow to perform an `into` or a `reduce` independently on each key!
+
+One thing that is not immediatly obvious is that `x/into` and `x/reduce` do not need a transducer-aware variant (like 3-arg `into` or `transduce`) because they are transducers themselves. So instead of writing `(x/by-key (x/into [] (map inc)))` or `(x/by-key (x/transduce (map inc) +))` (both don't work) you write: `(x/by-key (comp (map inc) (x/into [])))` or `(x/by-key (comp (map inc) (x/reduce +))`.
+
 
