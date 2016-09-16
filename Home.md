@@ -89,7 +89,8 @@ So `x/by-key` has 4 arities:
       {:country "France" :continent "Europe"}
       {:country "Germany" :continent "Europe"}])
 {"North America" [{:country "USA", :continent "North America"} {:country "Canada", :continent "North America"}], "Europe" [{:country "France", :continent "Europe"} {:country "Germany", :continent "Europe"}]}
-``` which is a 1-line reimplementation of `group-by`.
+```
+which is a 1-line reimplementation of `group-by`.
  * The 3-arg arity `[kfn vfn xform]` which allows to define what's the value:
 ```clj
 => (into {} (x/by-key :continent :country (x/into []))
@@ -98,7 +99,8 @@ So `x/by-key` has 4 arities:
       {:country "France" :continent "Europe"}
       {:country "Germany" :continent "Europe"}])
 {"North America" ["USA" "Canada"], "Europe" ["France" "Germany"]}
-``` This alone is quite handy as you don't have to retransform the map returned by `group-by` you can directly transform (or even reduce it) while the grouping happens without retaining each group in memory. **`x/by-key` allows for efficient computations of all kind of grouping and rollovers.**
+```
+This alone is quite handy as you don't have to retransform the map returned by `group-by` you can directly transform (or even reduce it) while the grouping happens without retaining each group in memory. **`x/by-key` allows for efficient computations of all kind of grouping and rollovers.**
  * 4-arg arity `[kfn vfn pair xform]` which gives you control on the recombination of keys and values:
 ```clj
 => (into [] (x/by-key :continent :country 
