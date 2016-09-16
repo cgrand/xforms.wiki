@@ -113,3 +113,20 @@ This alone is quite handy as you don't have to retransform the map returned by `
       {:country "Germany" :continent "Europe"}])
 [{:continent "North America", :countries ["USA" "Canada"]} {:continent "Europe", :countries ["France" "Germany"]}]
 ```
+
+# On efficiency
+Computations expressed with xforms functions allow to leverage several optimizations without sacrificing expressivity.
+
+## Transients everywhere
+The 1-line clone of `group-by` is more efficient than the original: transients are used (because of `into` and `x/into`) for both the map and the nested vectors while `group-by` only use transients for the map.
+
+## One pass computations
+Thanks to nested transducing contexts one does not have to keep whole collections in memory just to summarize them in a subsequent transformation.
+
+## 0-alloc pairs
+When composing xforms transducers that manipulate pairs allocations of pairs are elided. For example the below `map-vals` function works without allocating a single pair.
+
+```clj
+(defn map-vals [m f]
+  (x/into m (x/by-key (map f)) m))
+```
