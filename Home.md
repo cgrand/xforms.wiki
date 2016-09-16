@@ -76,4 +76,38 @@ They allow to perform an `into` or a `reduce` independently on each key!
 
 One thing that is not immediatly obvious is that `x/into` and `x/reduce` do not need a transducer-aware variant (like 3-arg `into` or `transduce`) because they are transducers themselves. So instead of writing `(x/by-key (x/into [] (map inc)))` or `(x/by-key (x/transduce (map inc) +))` (both don't work) you write: `(x/by-key (comp (map inc) (x/into [])))` or `(x/by-key (comp (map inc) (x/reduce +))`.
 
+## The optional args: `kfn`, `vfn` and `pair`
+By default `x/by-key` expects to receives pairs (map entries or vectors) and assumes the first item to be the key and the second item the value. It also assumes that in the end you are going to recombine a key with each value output by the matching subcontext (remember `mapcat`) in a pair (thus potentially yielding 0, 1 or more pairs for the same key).
 
+So `x/by-key` has 4 arities:
+ * The 1-arg we have already seen with the defaults exposed in the previous paragraph.
+ * The 2-arg arity `[kfn xform]` which specify a function to extract the key and change the default assumption for what is the value: the value is now the whole input item.
+```clj
+=> (into {} (x/by-key :continent (x/into []))
+     [{:country "USA" :continent "North America"}
+      {:country "Canada" :continent "North America"}
+      {:country "France" :continent "Europe"}
+      {:country "Germany" :continent "Europe"}])
+{"North America" [{:country "USA", :continent "North America"} {:country "Canada", :continent "North America"}], "Europe" [{:country "France", :continent "Europe"} {:country "Germany", :continent "Europe"}]}
+``` which is a 1-line reimplementation of `group-by`.
+ * The 3-arg arity `[kfn vfn xform]` which allows to define what's the value:
+```clj
+=> (into {} (x/by-key :continent :country (x/into []))
+     [{:country "USA" :continent "North America"}
+      {:country "Canada" :continent "North America"}
+      {:country "France" :continent "Europe"}
+      {:country "Germany" :continent "Europe"}])
+{"North America" ["USA" "Canada"], "Europe" ["France" "Germany"]}
+``` This alone is quite handy as you don't have to retransform the map returned by `group-by` you can directly transform (or even reduce it) while the grouping happens without retaining each group in memory. **`x/by-key` allows for efficient computations of all kind of grouping and rollovers.**
+ * 4-arg arity `[kfn vfn pair xform]` which gives you control on the recombination of keys and values:
+```clj
+=> (into [] (x/by-key :continent :country 
+              (fn [continent countries]
+                {:continent continent :countries countries})
+              (x/into []))
+     [{:country "USA" :continent "North America"}
+      {:country "Canada" :continent "North America"}
+      {:country "France" :continent "Europe"}
+      {:country "Germany" :continent "Europe"}])
+[{:continent "North America", :countries ["USA" "Canada"]} {:continent "Europe", :countries ["France" "Germany"]}]
+```
