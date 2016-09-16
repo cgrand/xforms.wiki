@@ -4,7 +4,7 @@
 
 ```clj
 (defn step [cells]
-  (x/into #{}
+  (into #{}
     (comp
       (x/for [[x y] % dx [-1 0 1] dy (if (zero? dx) [-1 1] [-1 0 1])] 
        [(+ dx x) (+ dy y)])
