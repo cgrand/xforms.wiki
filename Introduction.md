@@ -4,7 +4,7 @@ xforms is a collection of transducer-related functions.
 Before getting to know the original stuff in xforms, it's worth introducing xforms' cousins of some Clojure functions.
 
 ## `x/into`
-`x/into` has arities 2 (`[to from]`)and 3 (`[to xform from]`) which are identical to plain `into` but accepts also 1 argument (`[to]`) in which case it returns a transducer which builds a collection by adding item to the `to` collection and when the transducing context is done it returns the resulting collection.
+`x/into` has arities 2 (`[to from]`) and 3 (`[to xform from]`) which are identical to regular `into` but accepts also 1 argument (`[to]`) in which case it returns a transducer which builds a collection by adding item to the `to` collection and when the transducing context is done it returns the resulting collection.
 
 ```clj
 => (into [:core-into-vector] (x/into [:x-into-vector]) (range 10))
