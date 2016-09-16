@@ -24,7 +24,7 @@ This extra nesting may seem pointless but it is going to make sense soon.
 Again, it will make more sense soon.
 
 # `x/by-key` a Janus-like function
-Like roman deity Janus, `x/by-key` has two faces: it's both a transducing function and a transducing context!
+Like roman deity Janus, `x/by-key` has two faces: it's both a transducer and a transducing context!
 
 Let's examine a simple example:
 
