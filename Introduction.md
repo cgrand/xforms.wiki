@@ -7,8 +7,8 @@ Before getting to know the original stuff in xforms, it's worth introducing xfor
 `x/into` has arities 2 (`[to from]`)and 3 (`[to xform from]`) which are identical to plain `into` but accepts also 1 argument (`[to]`) in which case it returns a transducer which builds a collection by adding item to the `to` collection and when the transducing context is done it returns the resulting collection.
 
 ```clj
-=> (transduce (x/into [:x-into-vector]) conj [:conj-vector] (range 10))
-[:conj-vector [:x-into-vector 0 1 2 3 4 5 6 7 8 9]]
+=> (into [:core-into-vector] (x/into [:x-into-vector]) (range 10))
+[:core-into-vector [:x-into-vector 0 1 2 3 4 5 6 7 8 9]]
 ```
 
 This extra nesting may seem pointless but it is going to make sense soon.
@@ -17,7 +17,7 @@ This extra nesting may seem pointless but it is going to make sense soon.
 1-arg (`[rf]`) or 2-arg (`[rf init]`) performs the specified reduction and returns its result on completion of the transducing context. __Treats `rf` like `transduce`__ (and not `reduce`) does: when no `init` `(rf)` is called and, upon completion, `(rf acc)` is called.
 
 ```clj
-=> (transduce (x/reduce +) conj [] (range 10))
+=> (into [] (x/reduce +) (range 10))
 [45]
 ```
 
