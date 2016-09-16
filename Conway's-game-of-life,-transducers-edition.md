@@ -1,4 +1,8 @@
 ```clj
+(require '[net.cgrand.xforms :as x])
+```
+
+```clj
 (defn step [cells]
   (x/into #{}
     (comp
